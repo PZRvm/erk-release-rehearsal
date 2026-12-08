@@ -52,10 +52,11 @@ function carriedBinaryOf(assets, baseName, target) {
 }
 
 /** 上一版某个文本附件（appcast、更新清单）的内容。 */
-function previousText(api, repository, previous, name) {
-  const text = api.asset(
-    `repos/${repository.owner}/${repository.repo}/releases/download/v${previous}/${name}`
-  )
+function previousText(api, repository, assets, name) {
+  const id = assets.find((asset) => asset.name === name)?.id
+  if (!Number.isSafeInteger(id) || id <= 0)
+    throw new Error(`上一版 Release 缺少有效的附件 ID：${name}`)
+  const text = api.asset(`repos/${repository.owner}/${repository.repo}/releases/assets/${id}`)
   if (typeof text !== 'string' || !text) throw new Error(`上一版附件下载失败：${name}`)
   return text
 }
@@ -140,7 +141,7 @@ export async function prepareCarryover({
   const previousRelease = compatibility.previousRelease
   if (!previousRelease) throw new Error('上一版 Release 的附件不可见，无法准备过渡产物')
   const assets = previousRelease.assets || []
-  const textOf = (name) => previousText(api, repository, previous, name)
+  const textOf = (name) => previousText(api, repository, assets, name)
   mkdirSync(staging, { recursive: true })
   const result = { carried: [], items: {}, entries: {}, carriedDir: staging }
 
@@ -239,7 +240,7 @@ export async function carryoverForValidation({
   const { previous, dropped = [], raised = [] } = compatibility
   if (!previous || (!dropped.length && !raised.length)) return null
   const assets = compatibility.previousRelease?.assets || []
-  const textOf = (name) => previousText(api, repository, previous, name)
+  const textOf = (name) => previousText(api, repository, assets, name)
   const carried = { carried: [], items: {}, entries: {} }
 
   for (const id of dropped.filter((target) => target.startsWith('mac-'))) {
