@@ -57,9 +57,11 @@ const plan = {
   version: '2.0.0',
   repository
 }
+const textAssetIds = { 'appcast-arm64.xml': 101, 'latest.yml': 102 }
 const release = (names) => ({
   tag_name: `v${PREVIOUS}`,
-  assets: names.map((name) => ({
+  assets: names.map((name, index) => ({
+    id: textAssetIds[name] ?? index + 1000,
     name,
     size: name.endsWith('.zip') ? 2048 : name.endsWith('.yml') ? 100 : 1234
   }))
@@ -74,9 +76,12 @@ const compatibility = {
 function fakeApi(texts) {
   return {
     asset(path) {
-      const text = texts[path.split('/').pop()]
-      if (text === undefined) throw new Error('伪 api 没有这个文本附件：' + path)
-      return text
+      const match = /^repos\/octo\/app\/releases\/assets\/(\d+)$/.exec(path)
+      if (!match) return null
+      const name = Object.keys(texts).find(
+        (assetName) => textAssetIds[assetName] === Number(match[1])
+      )
+      return texts[name] ?? null
     }
   }
 }
@@ -128,7 +133,7 @@ test('摘要不一致：带进来的更新 ZIP 与上一版附件大小不符时
     previousRelease: {
       tag_name: `v${PREVIOUS}`,
       assets: [
-        { name: 'appcast-arm64.xml', size: 1234 },
+        { id: textAssetIds['appcast-arm64.xml'], name: 'appcast-arm64.xml', size: 1234 },
         { name: `${NAME}-1.0.0-mac-arm64.zip`, size: 999999 }
       ]
     }

@@ -71,7 +71,7 @@ async function releaseProject(
 
 // 不真的调用 GitHub：默认没有上一个 Release。releases 是 Release 列表，appcasts 是按附件 id 给出的内容。
 function fakeApi({ releases = [], appcasts = {} } = {}) {
-  // 兼容性检查按附件 id 取上一版 appcast，过渡准备按文件名取：两个都支持。
+  // 和 GitHub REST 一样，必须按附件 id 读取上一版附件。
   const nameOfId = new Map(
     releases.flatMap((release) => (release.assets || []).map((asset) => [asset.id, asset.name]))
   )
@@ -80,9 +80,8 @@ function fakeApi({ releases = [], appcasts = {} } = {}) {
       return path.includes('/releases?') ? releases : null
     },
     asset(path) {
-      const name = path.split('/').pop()
-      const id = Number(path.match(/assets\/(\d+)$/)?.[1])
-      return appcasts[name] ?? appcasts[nameOfId.get(id)] ?? appcasts[id] ?? null
+      const id = Number(/^repos\/[^/]+\/[^/]+\/releases\/assets\/(\d+)$/.exec(path)?.[1])
+      return appcasts[nameOfId.get(id)] ?? appcasts[id] ?? null
     },
     removeAsset: () => ''
   }
