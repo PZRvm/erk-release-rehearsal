@@ -16,6 +16,7 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       working-directory: examples/plain
+      install-command: npm ci && npm ci --prefix ../.. --omit=dev
       kit-config: release-kit.rehearsal.json
       build-command: npm run build
       smoke-command: node scripts/smoke.mjs
