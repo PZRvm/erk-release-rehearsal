@@ -516,21 +516,6 @@ jobs:
           merge-multiple: false
       - run: ${{ inputs.install-command }}
         working-directory: ${{ inputs.working-directory }}
-      - name: 演练屏障（等较高版本公开）
-        if: github.event.pull_request.head.ref == 'rehearsal/race-low'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for ((try=0; try<38; try++)); do
-            observed=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name) || observed=
-            if [[ "$observed" == v0.0.7 ]]; then
-              echo "rehearsal: v0.0.7 is already Latest; continue v0.0.6"
-              exit 0
-            fi
-            sleep 8
-          done
-          echo 'Higher release did not become Latest in time.' >&2
-          exit 1
       # 汇总、校验、与上一个公开版本比较，再把“发布什么、发到哪里”写成发布计划。
       # 兼容性检查要读上一个版本的 Release：令牌只有读权限，且只交给这一步。
       - name: 合并并校验更新附件
