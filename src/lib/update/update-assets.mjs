@@ -40,6 +40,16 @@ export function installerFolder(target) {
   return `${installerPrefix}${FOLDER_PLATFORM[target.platform]}-${target.arch}`
 }
 
+// Actions 把匹配到的唯一一个 artifact 直接解到下载目录；多目标仍按 artifact 名分目录。
+export function installerDirectory(input, target, targetCount) {
+  const nested = join(input, installerFolder(target))
+  return targetCount === 1 &&
+    !existsSync(nested) &&
+    existsSync(join(input, manifestName(target.platform, target.arch)))
+    ? input
+    : nested
+}
+
 // electron-updater 取 files 里文件名含当前架构的第一个，找不到则取 files[0]，所以 x64 排最前。
 const x64First = (a, b) => Number(/x64|x86_64/.test(b)) - Number(/x64|x86_64/.test(a))
 
@@ -244,7 +254,7 @@ export async function prepareUpdateAssets(
     const channels = []
     for (const target of targets) {
       const folder = installerFolder(target)
-      const directory = join(input, folder)
+      const directory = installerDirectory(input, target, targets.length)
       const manifest = readManifest(directory, target.platform, target.arch)
       if (
         manifest.baseName !== plan.baseName ||
