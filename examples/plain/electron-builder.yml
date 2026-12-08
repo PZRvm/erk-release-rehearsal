@@ -16,4 +16,4 @@ mac:
 publish:
   provider: github
   owner: PZRvm
-  repo: electron-release-kit
+  repo: erk-release-rehearsal

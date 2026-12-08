@@ -1,0 +1,24 @@
+name: Release app
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      working-directory: examples/plain
+      kit-config: release-kit.rehearsal.json
+      build-command: npm run build
+      smoke-command: node scripts/smoke.mjs
+      sparkle-public-ed-key: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+    secrets:
+      SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
