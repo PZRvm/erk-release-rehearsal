@@ -119,6 +119,23 @@ function fakePublish(calls) {
   }
 }
 
+test('单目标 Actions 下载平铺时，collect 与 checksums 使用真实的 macOS 构建清单', async (t) => {
+  const targets = resolveTargets({ targets: ['mac-arm64'] })
+  const { dir, assets, artifacts } = await releaseProject(t, targets, {
+    collect: false,
+    buildVersion: '1.2.3.7'
+  })
+  const input = join(dir, 'flat-artifacts')
+  cpSync(join(artifacts, 'installer-mac-arm64'), input, { recursive: true })
+  const planFile = join(dir, 'dist', 'release-plan.json')
+  await collectCommand(input, assets, { planFile, api: fakeApi() })
+  const written = JSON.parse(readFileSync(planFile, 'utf8'))
+  assert.deepEqual(written.targets, ['mac-arm64'])
+  assert.deepEqual(written.buildVersions, { 'mac-arm64': '1.2.3.7' })
+  await checksumsCommand(assets, input, { planFile, api: fakeApi() })
+  assert.ok(existsSync(join(assets, 'SHA256SUMS.txt')))
+})
+
 test('publish 走完发布前的全部准备，正文里的安装包清单取自声明的目标', async (t) => {
   const { assets, artifacts, commit } = await releaseProject(t)
   const calls = []

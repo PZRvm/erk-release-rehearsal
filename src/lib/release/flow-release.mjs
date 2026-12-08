@@ -19,7 +19,7 @@ import { readReleasePlan, verifyPlannedAssets, writeReleasePlan } from './releas
 import { kitVersion } from '../sparkle/sparkle-sdk.mjs'
 import { assertPublicRepository } from '../update/update-source.mjs'
 import {
-  installerFolder,
+  installerDirectory,
   prepareUpdateAssets,
   validateUpdateAssets
 } from '../update/update-assets.mjs'
@@ -77,7 +77,7 @@ function appcastsFrom(artifactsDir, targets) {
   const appcasts = {}
   for (const target of targets) {
     if (target.platform !== 'darwin') continue
-    const folder = join(artifactsDir, installerFolder(target))
+    const folder = installerDirectory(artifactsDir, target, targets.length)
     const file = manifestPath(folder, target.platform, target.arch)
     if (!existsSync(file)) continue
     const manifest = JSON.parse(readFileSync(file, 'utf8'))
