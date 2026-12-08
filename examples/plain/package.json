@@ -1,6 +1,6 @@
 {
   "name": "erk-example-plain",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "electron-release-kit 自测用的最小 Electron 应用：无打包器、纯 HTML",
   "private": true,
   "main": "src/main.js",
