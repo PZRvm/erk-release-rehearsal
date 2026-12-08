@@ -580,23 +580,6 @@ jobs:
         with:
           name: release-assets
           path: ${{ inputs.working-directory }}/${{ inputs.output-directory }}
-      - name: 演练注入暂停（首个附件上传后）
-        if: github.run_attempt == 1 && github.event.pull_request.head.ref == 'rehearsal/resume'
-        run: |
-          real_gh=$(command -v gh)
-          mkdir -p "$RUNNER_TEMP/rehearsal-bin"
-          printf 'REHEARSAL_REAL_GH=%s\n' "$real_gh" >> "$GITHUB_ENV"
-          cat > "$RUNNER_TEMP/rehearsal-bin/gh" <<'BASH'
-          #!/usr/bin/env bash
-          set -e
-          "$REHEARSAL_REAL_GH" "$@"
-          if [[ "${1-} ${2-} ${3-}" == 'release upload v0.0.3' ]]; then
-            echo 'rehearsal: first release asset uploaded; waiting for cancellation' >&2
-            sleep 150
-          fi
-          BASH
-          chmod +x "$RUNNER_TEMP/rehearsal-bin/gh"
-          printf '%s\n' "$RUNNER_TEMP/rehearsal-bin" >> "$GITHUB_PATH"
       # 令牌只交给发布这一步，并且只在这里创建标签与 Release。
       - name: 发布
         run: node "$GITHUB_WORKSPACE/.release-kit-src/cli.mjs" publish "$ERK_OUTPUT_DIRECTORY/release-assets" --plan "$ERK_OUTPUT_DIRECTORY/release-plan.json"
